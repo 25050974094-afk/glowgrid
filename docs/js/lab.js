@@ -6,20 +6,22 @@
 import { Stack, Queue, PriorityQueue, LinkedList, RegionTree, buildRegionTree, buildPakalGraph, WeightedGraph,
          PAKAL_EDGES, PAKAL_VILLAGES } from "./structures.js";
 import { runStructureTests, runBenchmarks } from "./structures.test.js";
+import { CONCEPT, ORDER, structurePage, overviewPage } from "./lab-concepts.js";
 import { escapeHTML as esc, navigate, toast } from "./common.js";
 import { getSettings, listReports, queuePriority } from "./data-service.js";
 import { SUPABASE_URL } from "./supabase-config.js";
 
 const CATEGORIES = ["Lampu padam", "Menyala pada siang hari", "Penerangan kurang", "Tiang/kabel bermasalah"];
 const TABS = [
-  { key: "stack", letter: "S", label: "Stack", sub: "LIFO · Urungkan" },
-  { key: "queue", letter: "Q", label: "Queue", sub: "Antrean prioritas" },
-  { key: "linked", letter: "L", label: "Linked List", sub: "Rute teknisi" },
-  { key: "recursion", letter: "R", label: "Rekursif", sub: "Call stack" },
-  { key: "tree", letter: "T", label: "Tree", sub: "Pohon wilayah" },
-  { key: "graph", letter: "G", label: "Graph", sub: "Dijkstra" },
-  { key: "db", letter: "D", label: "Database", sub: "Multi-user" },
-  { key: "tests", letter: "✓", label: "Uji & Ringkasan", sub: "Bukti pengujian" }
+  { key: "overview", letter: "◎", label: "Peta konsep", sub: "Alur & ringkas", group: "Mulai" },
+  { key: "stack", letter: "01", label: "Stack", sub: "LIFO · Urungkan", group: "Materi inti" },
+  { key: "queue", letter: "02", label: "Queue", sub: "Antrean prioritas", group: "Materi inti" },
+  { key: "linked", letter: "03", label: "Linked List", sub: "Rute teknisi", group: "Materi inti" },
+  { key: "recursion", letter: "04", label: "Rekursif", sub: "Call stack", group: "Materi inti" },
+  { key: "tree", letter: "05", label: "Tree", sub: "Pohon wilayah", group: "Materi inti" },
+  { key: "graph", letter: "06", label: "Graph", sub: "Dijkstra", group: "Materi inti" },
+  { key: "db", letter: "DB", label: "Database", sub: "Multi-user", group: "Pendukung" },
+  { key: "tests", letter: "✓", label: "Uji & Ringkasan", sub: "Bukti pengujian", group: "Pendukung" }
 ];
 
 // ---------------------------------------------------------------------
@@ -143,74 +145,7 @@ function guard(sim, root, fn) {
 // ---------------------------------------------------------------------
 // Penjelasan tiap struktur data (CPMK-4 & CPMK-10)
 // ---------------------------------------------------------------------
-const INTRO = {
-  stack: {
-    kicker: "Struktur linear · LIFO (Last In, First Out)", title: "Stack",
-    lead: "Tumpukan: elemen yang terakhir masuk adalah yang pertama keluar. Hanya elemen paling atas (<b>TOP</b>) yang bisa diambil atau dilihat.",
-    usedIn: [{ text: "Tombol <b>Urungkan</b> admin. Setiap aksi tugaskan, tolak, atau kembalikan laporan di-<code>push</code>; Urungkan = <code>pop</code> lalu status dipulihkan.", view: "antrean" },
-             { text: "Riwayat aktivitas (log keputusan) dibaca dari puncak: yang terbaru di atas." }],
-    why: "Yang ingin dibatalkan selalu aksi <b>paling akhir</b>. Itu persis sifat LIFO, jadi tidak perlu mencari: cukup ambil puncak. Riwayat dibatasi 20 aksi dan disimpan per tab (sessionStorage).",
-    pros: ["push, pop, peek selalu O(1)", "Sederhana dan hemat memori", "Cocok untuk undo/redo dan riwayat"],
-    cons: ["Hanya puncak yang bisa diakses langsung", "Mencari elemen di tengah O(n)", "Undo tidak bisa bila laporan sudah diubah pihak lain (dicek dulu)"],
-    ops: [["push(x)", "O(1)", "taruh di puncak"], ["pop()", "O(1)", "ambil dari puncak"], ["peek()", "O(1)", "lihat puncak tanpa mengambil"], ["isEmpty()", "O(1)", "cek kosong (cegah underflow)"]],
-    space: "O(n), n = jumlah aksi (maks. 20)"
-  },
-  queue: {
-    kicker: "Struktur linear · FIFO & Priority Queue (binary heap)", title: "Queue",
-    lead: "Antrean: yang datang duluan dilayani duluan (FIFO). GlowGrid memakai <b>Priority Queue</b>: laporan paling mendesak keluar duluan; bila prioritasnya sama, yang datang lebih awal didahulukan.",
-    usedIn: [{ text: "Antrean verifikasi admin. Prioritas = urgensi (AI/kata kunci) + aging +10/jam (maks. +40).", view: "antrean" },
-             { text: "Dispatcher otomatis di database mengambil laporan dengan <code>ORDER BY queue_priority</code>, rumus yang sama." },
-             { text: "Dijkstra (Graph) memakai Priority Queue; BFS memakai Queue FIFO." }],
-    why: "Laporan kabel menjuntai dekat sekolah tidak boleh menunggu di belakang laporan lampu menyala siang hari. Aging mencegah laporan ringan terlantar selamanya (starvation). Heap membuat penyisipan tetap cepat walau laporan terus masuk.",
-    pros: ["enqueue & dequeue O(log n), peek O(1)", "Tidak perlu mengurutkan ulang seluruh antrean", "FIFO terjaga untuk prioritas yang sama (nomor kedatangan)"],
-    cons: ["Isi heap tidak urut penuh; menampilkan daftar urut perlu O(n log n)", "Mengubah prioritas elemen di tengah tidak langsung (perlu bangun ulang)", "Lebih rumit daripada array biasa"],
-    ops: [["enqueue(x, p)", "O(log n)", "sisip di akhir lalu siftUp"], ["dequeue()", "O(log n)", "ambil akar, pindah elemen terakhir, siftDown"], ["peek()", "O(1)", "akar = prioritas tertinggi"], ["Queue FIFO enqueue/dequeue", "O(1)", "berbasis linked list"]],
-    space: "O(n)"
-  },
-  linked: {
-    kicker: "Struktur linear dinamis · simpul + penunjuk next", title: "Linked List",
-    lead: "Rantai simpul: setiap simpul menyimpan data dan penunjuk ke simpul berikutnya. Menyisip dan menghapus cukup mengalihkan penunjuk, tanpa menggeser elemen lain.",
-    usedIn: [{ text: "Rute kunjungan teknisi. Tugas disisipkan dengan <code>insertSorted</code>: urgensi tertinggi dulu, lalu jarak Dijkstra terdekat dari depot. Daftar tugas dan ringkasan rute dibuat dengan menelusuri list dari HEAD." },
-             { text: "Queue FIFO (BFS, level-order tree) juga dibangun di atas simpul linked list." }],
-    why: "Daftar tugas teknisi terus berubah: tugas baru masuk di tengah urutan, tugas selesai dihapus. Dengan linked list, urutan selalu benar saat menyisip, dan menyisip di depan O(1).",
-    pros: ["Ukuran dinamis, tidak perlu alokasi ulang", "Sisip/hapus di awal O(1); di tengah cukup alihkan penunjuk", "Urutan terjaga dengan insertSorted"],
-    cons: ["Akses elemen ke-i O(n), tidak ada akses acak", "Butuh memori tambahan untuk penunjuk", "Mencari tetap harus menelusuri dari head"],
-    ops: [["append(x)", "O(1)", "pakai penunjuk tail"], ["prepend(x)", "O(1)", "simpul baru jadi head"], ["insertSorted(x)", "O(n)", "telusuri sampai posisi yang tepat"], ["remove(id)", "O(n)", "cari lalu alihkan prev.next"], ["find(id) / traversal", "O(n)", "dari head ke tail"]],
-    space: "O(n) + 1 penunjuk per simpul"
-  },
-  recursion: {
-    kicker: "Teknik · fungsi yang memanggil dirinya sendiri", title: "Rekursif",
-    lead: "Masalah besar dipecah menjadi masalah sejenis yang lebih kecil. Setiap fungsi rekursif punya <b>kasus basis</b> (berhenti) dan <b>langkah rekursif</b> (memanggil diri untuk bagian yang lebih kecil). Setiap panggilan disimpan di <b>call stack</b>.",
-    usedIn: [{ text: "Pohon wilayah di <b>Semua laporan</b>. Angka tiap simpul dihitung dengan <code>count()</code> rekursif, daftar simpul dirender rekursif, dan klik simpul memanggil <code>findPath()</code> + <code>leaves()</code>.", view: "laporan" },
-             { text: "<code>insertPath()</code> menyusun pohon dari laporan secara rekursif; DFS pada graph wilayah." }],
-    why: "Data wilayah bertingkat (kota → kecamatan → kelurahan → kategori → laporan). Fungsi rekursif mengikuti bentuk data itu secara alami: \"jumlah laporan suatu wilayah = jumlah laporan semua anaknya\".",
-    pros: ["Kode pendek dan mengikuti bentuk data bertingkat", "Mudah dibuktikan benar (basis + langkah)", "Kedalaman pohon kecil (5), call stack aman"],
-    cons: ["Setiap panggilan memakai memori call stack", "Bisa stack overflow bila data sangat dalam", "Sedikit lebih lambat dari loop karena overhead panggilan"],
-    ops: [["count(simpul)", "O(n)", "n = simpul di subtree"], ["findPath(nama)", "O(n)", "DFS sampai ketemu"], ["insertPath(path)", "O(k·d)", "k = tingkat, d = anak per simpul"], ["dfs(graph)", "O(V + E)", "rekursif per tetangga"]],
-    space: "O(h) call stack, h = tinggi pohon"
-  },
-  tree: {
-    kicker: "Struktur hierarkis · n-ary tree", title: "Tree",
-    lead: "Data disusun bertingkat dari satu <b>akar</b>. Setiap simpul bisa punya banyak anak; simpul tanpa anak disebut <b>daun</b>. GlowGrid: Kota Surabaya → Kecamatan Pakal → Kelurahan → Kategori → Laporan.",
-    usedIn: [{ text: "Panel <b>Pohon wilayah</b> di menu Semua laporan: rekap jumlah laporan per wilayah/kategori dan filter tabel dengan sekali klik.", view: "laporan" }],
-    why: "Wilayah administratif memang hierarkis. Pertanyaan \"berapa laporan lampu padam di Benowo?\" cukup dijawab dengan menelusuri satu cabang, bukan menyaring seluruh data berulang-ulang.",
-    pros: ["Mencerminkan hierarki wilayah apa adanya", "Rekap per cabang tanpa menyaring ulang semua data", "Mudah diperluas (tambah kecamatan/kota)"],
-    cons: ["Perlu dibangun ulang saat data berubah (O(n))", "Mencari nama tanpa indeks O(n)", "Simpul kosong tetap memakan memori"],
-    ops: [["insertPath(path, laporan)", "O(k·d)", "buat simpul yang belum ada"], ["findPath(nama)", "O(n)", "DFS rekursif"], ["remove(nama)", "O(n)", "hapus subtree"], ["preorder / postorder", "O(n)", "rekursif"], ["levelOrder", "O(n)", "iteratif dengan Queue"]],
-    space: "O(n)"
-  },
-  graph: {
-    kicker: "Struktur non-linear · simpul + sisi berbobot", title: "Graph",
-    lead: "Kelurahan dan depot adalah <b>simpul</b>; jalan penghubung adalah <b>sisi</b> dengan bobot jarak (km). Disimpan sebagai <b>adjacency list</b>. <b>Dijkstra</b> mencari jalur terpendek memakai Priority Queue.",
-    usedIn: [{ text: "Halaman Teknisi: rute rekomendasi Depot → titik tugas dan estimasi jarak." },
-             { text: "Urutan rute (Linked List) memakai jarak Dijkstra dari depot." },
-             { text: "Peta admin: garis rute tiap teknisi; dispatcher memilih teknisi terdekat dari tabel jarak antar-kelurahan.", view: "peta" }],
-    why: "Jaringan jalan bukan daftar atau pohon: satu kelurahan terhubung ke beberapa kelurahan lain dengan jarak berbeda. Graph berbobot memodelkannya, dan Dijkstra menjamin jalur terpendek karena semua bobot jarak ≥ 0.",
-    pros: ["Memodelkan jaringan jalan apa adanya", "Dijkstra + heap: O((V + E) log V)", "Jalan ditutup cukup hapus sisi, rute dihitung ulang otomatis"],
-    cons: ["Bobot jarak masih perkiraan, belum data lalu lintas", "Dijkstra tidak untuk bobot negatif", "Graph besar butuh memori O(V + E)"],
-    ops: [["addEdge / removeEdge", "O(1) / O(deg)", "tambah/tutup jalan"], ["dijkstra(asal)", "O((V+E) log V)", "jarak terpendek ke semua simpul"], ["bfs(asal)", "O(V + E)", "per lapis, pakai Queue"], ["dfs(asal)", "O(V + E)", "mendalam, rekursif"]],
-    space: "O(V + E)"
-  },
+const INTRO = {   // penjelasan tab pendukung (materi inti ada di lab-concepts.js)
   db: {
     kicker: "Koneksi database · multi-user", title: "Database",
     lead: "Semua peran (warga, teknisi, admin) memakai <b>satu database PostgreSQL di Supabase</b> secara bersamaan. Hak akses ditegakkan di database dengan <b>Row Level Security (RLS)</b>, bukan hanya disembunyikan di tampilan.",
@@ -229,31 +164,42 @@ const INTRO = {
 // ---------------------------------------------------------------------
 export function initLab(ctx) {
   const root = document.getElementById("labRoot");
+  const groups = [...new Set(TABS.map(t => t.group))];
   root.innerHTML = `<header class="view-head lab-top"><div><span class="eyebrow"><i></i> Lab</span><h1>Lab Struktur Data</h1>
-      <p>Semua struktur data yang menjalankan GlowGrid: penjelasan, simulasi interaktif, visualisasi, dan kode aslinya. Simulasi memakai kelas yang sama dengan aplikasi dan bisa diisi data laporan nyata.</p></div>
-      <div class="lab-speed" role="group" aria-label="Kecepatan animasi"><span>Kecepatan</span>${[0.5, 1, 2].map(v => `<button type="button" data-speed="${v}" class="${v === 1 ? "active" : ""}">${v}×</button>`).join("")}</div></header>
-    <nav class="lab-tabs" role="tablist">${TABS.map(t => `<button type="button" role="tab" data-tab="${t.key}"><span>${t.letter}</span><b>${t.label}</b><small>${t.sub}</small></button>`).join("")}</nav>
+      <p>Materi Stack, Queue, Linked List, Rekursif, Tree, dan Graph yang menjalankan GlowGrid. Setiap materi disusun sama: konsep, penerapan di aplikasi, simulasi dengan kode asli, lalu analisis.</p></div>
+      <div class="lab-speed" role="group" aria-label="Kecepatan animasi"><span>Kecepatan animasi</span>${[0.5, 1, 2].map(v => `<button type="button" data-speed="${v}" class="${v === 1 ? "active" : ""}">${v}×</button>`).join("")}</div></header>
+    <nav class="lab-tabs" role="tablist">${groups.map(g => `<div class="lab-group"><span class="lab-group-label">${g}</span><div class="lab-group-tabs">${TABS.filter(t => t.group === g).map(t => `<button type="button" role="tab" data-tab="${t.key}" style="--sc:${CONCEPT[t.key]?.color || "#1e2f5c"}"><span>${t.letter}</span><b>${t.label}</b><small>${t.sub}</small></button>`).join("")}</div></div>`).join("")}</nav>
     ${TABS.map(t => `<div class="lab-panel" data-panel="${t.key}" hidden></div>`).join("")}`;
   root.querySelectorAll("[data-speed]").forEach(b => b.onclick = () => { speed = +b.dataset.speed; root.querySelectorAll("[data-speed]").forEach(x => x.classList.toggle("active", x === b)); });
 
-  const modules = { stack: stackTab, queue: queueTab, linked: linkedTab, recursion: recursionTab, tree: treeTab, graph: graphTab, db: dbTab, tests: testsTab };
+  const label = key => TABS.find(t => t.key === key)?.label || key;
+  const sims = { stack: stackTab, queue: queueTab, linked: linkedTab, recursion: recursionTab, tree: treeTab, graph: graphTab };
   const mounted = {};
   for (const t of TABS) {                       // semua panel dibuat sekarang (log keputusan harus ada sejak awal)
     const el = root.querySelector(`[data-panel="${t.key}"]`);
-    mounted[t.key] = modules[t.key](el, ctx);
+    if (t.key === "overview") { overviewPage(el, { label }); mounted[t.key] = {}; }
+    else if (sims[t.key]) {
+      const parts = structurePage(el, t.key, { label });
+      mounted[t.key] = sims[t.key](parts.sim, ctx);
+      const real = parts.sim.querySelector(".lab-real");          // data nyata (Stack) → bagian Penerapan
+      if (real) parts.live.appendChild(real);
+    }
+    else mounted[t.key] = (t.key === "db" ? dbTab : testsTab)(el, ctx);
     el.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => navigate(b.dataset.goto));
   }
-  let current = sessionStorage.getItem("glowgrid-lab-tab") || "stack";
-  if (!modules[current]) current = "stack";
-  function openTab(key) {
-    if (!modules[key]) return;
+  let current = sessionStorage.getItem("glowgrid-lab-tab") || "overview";
+  if (!mounted[current]) current = "overview";
+  function openTab(key, scroll = false) {
+    if (!mounted[key]) return;
     current = key; sessionStorage.setItem("glowgrid-lab-tab", key);
     root.querySelectorAll("[data-tab]").forEach(b => { const on = b.dataset.tab === key; b.classList.toggle("active", on); b.setAttribute("aria-selected", on); });
     root.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== key);
     mounted[key].onShow?.();
     root.querySelector(`[data-tab="${key}"]`)?.scrollIntoView({ block: "nearest", inline: "center" });
+    if (scroll) root.querySelector(".lab-tabs").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   root.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => openTab(b.dataset.tab));
+  root.addEventListener("click", e => { const go = e.target.closest("[data-tab-go]"); if (go) openTab(go.dataset.tabGo, true); });
   openTab(current);
   return {
     openTab,
@@ -266,7 +212,7 @@ export function initLab(ctx) {
 // STACK
 // ---------------------------------------------------------------------
 function stackTab(el, ctx) {
-  el.innerHTML = introHTML(INTRO.stack) + `<div class="lab-work">
+  el.innerHTML = `<div class="lab-work">
     <section class="panel lab-sim">${simHead("Push & pop riwayat aksi", `<button type="button" class="chip-btn" data-src="undo">Salin stack Urungkan sesi ini</button><button type="button" class="chip-btn" data-src="log">Isi dari log keputusan</button>`)}
       <div class="lab-controls"><input id="stInput" maxlength="44" placeholder="Nama aksi, mis. Tugaskan GGR-2606 ke Arif">
         <button type="button" class="op primary" data-op="push">push()</button><button type="button" class="op" data-op="pop">pop()</button><button type="button" class="op" data-op="peek">peek()</button><button type="button" class="op ghost" data-op="clear">Kosongkan</button></div>
@@ -327,12 +273,13 @@ function stackTab(el, ctx) {
     s.clear(); render(); nar.say(`Push ${logs.length} log terakhir, dari yang terlama ke terbaru…`);
     for (const l of logs) { await ops.push(`${LOG_LABEL[l.action] || l.action}${l.reportId ? " " + l.reportId : ""}`); await wait(380); }
   });
-  el.querySelector("#stUndoBtn").onclick = () => ctx.undo();
+  const liveList = el.querySelector("#stLive"), undoBtn = el.querySelector("#stUndoBtn");
+  undoBtn.onclick = () => ctx.undo();
   function onData() {
     const items = ctx.undoStack.toArray();
-    el.querySelector("#stLive").innerHTML = items.length ? items.map((a, i) => `<li class="${i ? "" : "top"}"><b>${esc(a.label)}</b><small>${i ? `posisi ${items.length - 1 - i}` : "TOP · akan diurungkan duluan"} · ${ago(a.at)}</small></li>`).join("")
+    liveList.innerHTML = items.length ? items.map((a, i) => `<li class="${i ? "" : "top"}"><b>${esc(a.label)}</b><small>${i ? `posisi ${items.length - 1 - i}` : "TOP · akan diurungkan duluan"} · ${ago(a.at)}</small></li>`).join("")
       : '<li class="muted">Kosong. Belum ada aksi admin di tab ini.</li>';
-    el.querySelector("#stUndoBtn").disabled = !items.length;
+    undoBtn.disabled = !items.length;
   }
   render(); onData();
   return { onData };
@@ -343,7 +290,7 @@ const LOG_LABEL = { assign: "Ditugaskan", no_teknisi: "Menunggu teknisi", declin
 // QUEUE (Priority Queue + FIFO)
 // ---------------------------------------------------------------------
 function queueTab(el, ctx) {
-  el.innerHTML = introHTML(INTRO.queue) + `<div class="lab-work">
+  el.innerHTML = `<div class="lab-work">
     <section class="panel lab-sim">${simHead("Antrean laporan", `<div class="seg" role="group"><button type="button" data-mode="pq" class="active">Prioritas (heap)</button><button type="button" data-mode="fifo">FIFO biasa</button></div>`)}
       <div class="lab-controls">
         <input id="qId" maxlength="14" placeholder="ID laporan" class="w-id">
@@ -465,7 +412,7 @@ function queueTab(el, ctx) {
 // ---------------------------------------------------------------------
 function linkedTab(el, ctx) {
   const graph = buildPakalGraph(), { dist } = graph.dijkstra("Depot Pakal");
-  el.innerHTML = introHTML(INTRO.linked) + `<div class="lab-work">
+  el.innerHTML = `<div class="lab-work">
     <section class="panel lab-sim">${simHead("Rute kunjungan teknisi", `<select id="llTech" aria-label="Pilih teknisi"><option value="">Semua tugas aktif</option></select><button type="button" class="chip-btn" data-src="real">Muat rute nyata</button><button type="button" class="chip-btn" data-src="sample">Contoh</button>`)}
       <div class="lab-controls"><input id="llId" maxlength="14" placeholder="ID tugas" class="w-id"><label>Urgensi <input id="llUrg" type="number" min="0" max="100" value="60" class="w-num"></label>
         <label>Kelurahan <select id="llVil">${PAKAL_VILLAGES.map(v => `<option>${v}</option>`).join("")}</select></label></div>
@@ -568,7 +515,7 @@ const SAMPLE_REPORTS = [
   { id: "GGR-2605", village: "Sumber Rejo", category: "Lampu padam" }, { id: "GGR-2606", village: "Babat Jerawat", category: "Menyala pada siang hari" }
 ];
 function recursionTab(el, ctx) {
-  el.innerHTML = introHTML(INTRO.recursion) + `<div class="lab-work">
+  el.innerHTML = `<div class="lab-work">
     <section class="panel lab-sim">${simHead("Melihat call stack bekerja", `<div class="seg" role="group"><button type="button" data-data="sample" class="active">Contoh (6 laporan)</button><button type="button" data-data="real">Laporan nyata</button></div>`)}
       <div class="lab-controls"><label>Fungsi <select id="rcFn"><option value="count">count(simpul) · hitung laporan</option><option value="findPath">findPath(nama) · cari jalur</option><option value="dfs">dfs(graph) · telusuri wilayah</option></select></label>
         <label id="rcArgWrap">Argumen <select id="rcArg"></select></label>
@@ -670,7 +617,7 @@ function recursionTab(el, ctx) {
 // ---------------------------------------------------------------------
 const NODE_ICON = { kota: "◉", kecamatan: "▣", kelurahan: "⌂", kategori: "◆", laporan: "•" };
 function treeTab(el, ctx) {
-  el.innerHTML = introHTML(INTRO.tree) + `<div class="lab-work">
+  el.innerHTML = `<div class="lab-work">
     <section class="panel lab-sim">${simHead("Pohon wilayah", `<div class="seg" role="group"><button type="button" data-data="real" class="active">Laporan nyata</button><button type="button" data-data="sample">Contoh</button></div>`)}
       <div class="lab-controls"><input id="trId" maxlength="14" placeholder="ID laporan baru" class="w-id"><select id="trVil" aria-label="Kelurahan">${PAKAL_VILLAGES.map(v => `<option>${v}</option>`).join("")}</select><select id="trCat" aria-label="Kategori">${CATEGORIES.map(v => `<option>${v}</option>`).join("")}</select><button type="button" class="op primary" data-op="insert">insertPath()</button></div>
       <div class="lab-controls"><input id="trName" maxlength="40" placeholder="Nama simpul, mis. Benowo / GGR-2606" list="trNames"><datalist id="trNames"></datalist><button type="button" class="op" data-op="find">findPath()</button><button type="button" class="op" data-op="remove">remove()</button>
@@ -748,7 +695,7 @@ const LABEL_AT = { "Babat Jerawat|Sumber Rejo": .7 };   // geser label agar tida
 const POS = { "Benowo": [230, 62], "Pakal": [330, 172], "Babat Jerawat": [540, 250], "Sumber Rejo": [100, 272], "Depot Pakal": [355, 345] };
 function graphTab(el) {
   const names = Object.keys(POS);
-  el.innerHTML = introHTML(INTRO.graph) + `<div class="lab-work">
+  el.innerHTML = `<div class="lab-work">
     <section class="panel lab-sim">${simHead("Rute terpendek Kecamatan Pakal")}
       <div class="lab-controls"><label>Asal <select id="grFrom">${names.map(v => `<option ${v === "Depot Pakal" ? "selected" : ""}>${v}</option>`).join("")}</select></label>
         <label>Tujuan <select id="grTo">${names.map(v => `<option ${v === "Sumber Rejo" ? "selected" : ""}>${v}</option>`).join("")}</select></label>

@@ -234,8 +234,8 @@ $("frontBtn").onclick = () => { const first = waiting()[0]; if (!first) return t
 // ---------- Peta laporan + rute teknisi (Graph) ----------
 const map = initLeafletMap("adminMap"), mapLayers = [];
 let mapFilter = "aktif", mapFitted = false;
-const ROUTE_COLORS = ["#1a73e8", "#e8710a", "#188038", "#a142f4", "#d93025", "#12b5cb"];
-const STATUS_COLORS = { "Menunggu Verifikasi": "#ffb84d", "Ditugaskan": "#3e83f8", "Menuju Lokasi": "#5552d9", "Selesai": "#9a67e8", "Ditolak": "#7c8298" };
+const ROUTE_COLORS = ["#6495ED", "#c98a2e", "#8a7fd0", "#3f6fcf", "#c0694f", "#6f9a4c"];   // palet natural
+const STATUS_COLORS = { "Menunggu Verifikasi": "#d99a3a", "Ditugaskan": "#8a7fd0", "Menuju Lokasi": "#6495ED", "Selesai": "#6f9a4c", "Ditolak": "#8f8a7e" };
 function renderMap() {
   if (!map) return;
   mapLayers.splice(0).forEach(x => x.remove());

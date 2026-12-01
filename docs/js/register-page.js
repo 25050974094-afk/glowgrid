@@ -2,9 +2,8 @@ import { register } from "./auth-service.js";
 import { supabaseEnabled } from "./supabase-service.js";
 import { toast } from "./common.js";
 
-document.getElementById("modeBanner").innerHTML = supabaseEnabled
-  ? '<b>Supabase aktif</b><span>Akun tersimpan pada Supabase Auth dengan role warga.</span>'
-  : '<b>Mode demo lokal</b><span>Akun disimpan pada browser ini untuk pengujian.</span>';
+// Banner hanya muncul bila Supabase belum dikonfigurasi (mode demo lokal).
+if (!supabaseEnabled) { const banner = document.getElementById("modeBanner"); banner.hidden = false; banner.innerHTML = '<b>Mode demo lokal</b><span>Akun disimpan pada browser ini untuk pengujian.</span>'; }
 
 const form = document.getElementById("registerForm"), submit = document.getElementById("submitBtn");
 form.addEventListener("submit", async e => {

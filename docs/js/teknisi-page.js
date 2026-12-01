@@ -71,7 +71,7 @@ function renderMap(tasks) {
     layers.push(L.marker([r.lat, r.lng], { icon: markerIcon(r.status) }).addTo(map)
       .bindPopup(`<strong>${escapeHTML(r.id)}</strong><br>${escapeHTML(r.address)}<br><a class="nav-button popup-nav" target="_blank" rel="noopener" href="${googleDirectionsUrl(r.lat, r.lng)}">➤ Navigasi</a>`));
   });
-  if (points.length > 1) { const line = L.polyline(points, { color: "#5552d9", weight: 4, dashArray: "8 8" }).addTo(map); layers.push(line); lastBounds = L.latLngBounds(points).pad(.25); map.fitBounds(lastBounds); }
+  if (points.length > 1) { const line = L.polyline(points, { color: "#6495ED", weight: 4, dashArray: "8 8" }).addTo(map); layers.push(line); lastBounds = L.latLngBounds(points).pad(.25); map.fitBounds(lastBounds); }
   else { lastBounds = null; map.setView(LOCATIONS["Depot Pakal"], 14); }
 }
 

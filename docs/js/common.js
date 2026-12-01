@@ -74,7 +74,7 @@ export function googleDirectionsUrl(lat,lng) { return `https://www.google.com/ma
 export function googlePlaceUrl(lat,lng) { return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`; }
 
 export function markerIcon(status="Menunggu Verifikasi") {
-  const colors={"Menunggu Verifikasi":"#ffb84d","Ditugaskan":"#3e83f8","Menuju Lokasi":"#5552d9","Selesai":"#9a67e8","Ditolak":"#7c8298"};
+  const colors={"Menunggu Verifikasi":"#d99a3a","Ditugaskan":"#8a7fd0","Menuju Lokasi":"#6495ED","Selesai":"#6f9a4c","Ditolak":"#8f8a7e"};
   return L.divIcon({className:"",html:`<div class="custom-marker" style="background:${colors[status]||colors["Menunggu Verifikasi"]}"><span></span></div>`,iconSize:[26,26],iconAnchor:[12,24]});
 }
 

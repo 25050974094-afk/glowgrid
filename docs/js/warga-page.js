@@ -15,7 +15,7 @@ let marker = null;
 // ---------- Peta (satu peta bergaya Google Maps) ----------
 const map = initLeafletMap("reportMap");
 if (map) {
-  L.circle(AREA_CENTER, { radius: 2800, color: "#5552d9", fillOpacity: .03, weight: 1, dashArray: "5 5", interactive: false }).addTo(map);
+  L.circle(AREA_CENTER, { radius: 2800, color: "#6495ED", fillOpacity: .03, weight: 1, dashArray: "5 5", interactive: false }).addTo(map);
   map.on("click", e => setPoint(e.latlng.lat, e.latlng.lng, { source: "map" }));
 }
 
