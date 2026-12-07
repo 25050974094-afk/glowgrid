@@ -1,17 +1,62 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Masuk ke portal GlowGrid sesuai peran Anda."><title>Masuk | GlowGrid</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
-<body class="auth-body"><div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-<main class="auth-shell"><section class="auth-story"><a class="brand auth-brand" href="index.html"><span class="brand-mark"><span></span></span><span>Glow<span>Grid</span></span></a>
-<div class="story-main"><span class="eyebrow"><i></i> Penerangan terhubung</span><h1>Satu akses.<br><span>Tiga ruang kerja.</span></h1><p>Warga melaporkan titik penerangan, admin memverifikasi dan menugaskan, teknisi menindaklanjuti rute perbaikan.</p>
-<div class="role-preview"><div class="rp-warga"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i><b>Warga</b><span>Laporkan lampu bermasalah</span></div><div class="rp-admin"><i><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><path d="M14.5 17.2l2 2 4-4.2"/></svg></i><b>Admin</b><span>Verifikasi & tugaskan</span></div><div class="rp-teknisi"><i><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.3 5.3L3.5 17.5a1.8 1.8 0 0 0 2.6 2.6l5.9-5.9a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5Z"/></svg></i><b>Teknisi</b><span>Ikuti rute perbaikan</span></div></div></div>
-<svg class="story-lamps" viewBox="0 0 640 190" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
-<defs><linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6cf86" stop-opacity=".55"/><stop offset="1" stop-color="#f6cf86" stop-opacity="0"/></linearGradient>
-<radialGradient id="glow"><stop offset="0" stop-color="#ffe2a6" stop-opacity=".9"/><stop offset="1" stop-color="#ffe2a6" stop-opacity="0"/></radialGradient></defs>
-<path d="M0 150 C 90 128 170 140 250 132 C 340 122 420 140 500 128 C 560 120 610 126 640 122 V190 H0Z" fill="#16254b"/>
-<g fill="#213668"><path d="M40 150 q14 -46 28 0z"/><path d="M58 150 q10 -32 20 0z"/><path d="M560 128 q16 -52 32 0z"/><path d="M584 128 q10 -34 20 2z"/>
-<rect x="118" y="118" width="46" height="30" rx="3"/><path d="M112 120 l29 -20 29 20z"/><rect x="455" y="104" width="40" height="28" rx="3"/><path d="M449 106 l26 -18 26 18z"/></g>
-<g fill="#f4d79b" opacity=".85"><rect x="128" y="128" width="8" height="8" rx="1"/><rect x="146" y="128" width="8" height="8" rx="1"/><rect x="466" y="114" width="7" height="7" rx="1"/></g>
-<g class="lamp l1"><polygon points="222,62 196,150 262,150 238,62" fill="url(#cone)"/><circle cx="230" cy="60" r="26" fill="url(#glow)"/><path d="M212 150 V52 q0 -10 10 -10 h10" stroke="#0e1a3a" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="224" y="54" width="14" height="7" rx="3" fill="#ffe2a6"/></g>
-<g class="lamp l2"><polygon points="352,50 322,140 396,140 368,50" fill="url(#cone)"/><circle cx="360" cy="48" r="28" fill="url(#glow)"/><path d="M342 140 V40 q0 -10 10 -10 h10" stroke="#0e1a3a" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="354" y="42" width="14" height="7" rx="3" fill="#ffe2a6"/></g>
-<g class="lamp l3"><polygon points="408,58 382,136 446,136 424,58" fill="url(#cone)" opacity=".5"/><path d="M398 136 V48 q0 -10 10 -10 h10" stroke="#0e1a3a" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="410" y="50" width="14" height="7" rx="3" fill="#8590ab"/></g>
-</svg></section>
-<section class="auth-panel"><div class="auth-card"><span class="section-kicker">Selamat datang</span><h2>Masuk ke GlowGrid</h2><div id="modeBanner" class="mode-banner" hidden></div><form id="loginForm"><label>Email<input id="email" type="email" autocomplete="email" required placeholder="nama@email.com"></label><label>Kata sandi<div class="password-wrap"><input id="password" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi"><button class="password-toggle" type="button" aria-label="Tampilkan kata sandi">Lihat</button></div></label><button id="submitBtn" class="button primary auth-submit" type="submit">Masuk</button></form><p class="auth-switch">Belum memiliki akun warga? <a href="register.html">Daftar sekarang</a></p><div class="demo-box"><strong>Akun demo</strong><button type="button" data-demo="warga" class="demo-warga"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i>Warga</button><button type="button" data-demo="admin" class="demo-admin"><i><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><path d="M14.5 17.2l2 2 4-4.2"/></svg></i>Admin</button><button type="button" data-demo="teknisi" class="demo-teknisi"><i><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.3 5.3L3.5 17.5a1.8 1.8 0 0 0 2.6 2.6l5.9-5.9a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5Z"/></svg></i>Teknisi</button><small>Klik peran untuk mengisi email dan kata sandi demo.</small></div></div></section></main><div id="toast" class="toast"></div><script type="module" src="js/auth-page.js"></script></body></html>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070f26"><meta name="description" content="Masuk ke GlowGrid, sistem pelaporan dan perbaikan penerangan jalan umum."><title>Masuk | GlowGrid</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&family=Lora:wght@500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body class="auth-body"><main class="auth-shell"><section class="auth-story"><svg class="night-scene" viewBox="0 0 800 1000" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070f26"/><stop offset=".62" stop-color="#0f1d43"/><stop offset="1" stop-color="#18295a"/></linearGradient>
+  <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98c" stop-opacity=".5"/><stop offset=".55" stop-color="#ffd98c" stop-opacity=".16"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></linearGradient>
+  <radialGradient id="pool"><stop offset="0" stop-color="#ffd98c" stop-opacity=".42"/><stop offset=".6" stop-color="#ffd98c" stop-opacity=".1"/><stop offset="1" stop-color="#ffd98c" stop-opacity="0"/></radialGradient>
+  <radialGradient id="halo"><stop offset="0" stop-color="#ffe3a3" stop-opacity=".75"/><stop offset=".35" stop-color="#ffe3a3" stop-opacity=".18"/><stop offset="1" stop-color="#ffe3a3" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="800" height="1000" fill="url(#sky)"/>
+<g fill="#cfdaf7"><circle cx="341" cy="495" r="1" opacity="0.75"/><circle cx="676" cy="34" r="0.8" opacity="0.3"/><circle cx="384" cy="308" r="0.8" opacity="0.45"/><circle cx="48" cy="54" r="1.5" opacity="0.75"/><circle cx="81" cy="133" r="0.8" opacity="0.75"/><circle cx="70" cy="433" r="0.8" opacity="0.45"/><circle cx="655" cy="331" r="0.8" opacity="0.75"/><circle cx="60" cy="509" r="1" opacity="0.3"/><circle cx="580" cy="449" r="1" opacity="0.6"/><circle cx="439" cy="83" r="0.8" opacity="0.6"/><circle cx="583" cy="427" r="1" opacity="0.3"/><circle cx="605" cy="302" r="1" opacity="0.6"/><circle cx="109" cy="290" r="0.8" opacity="0.3"/><circle cx="643" cy="115" r="1.5" opacity="0.75"/><circle cx="331" cy="248" r="1.5" opacity="0.6"/><circle cx="316" cy="137" r="1" opacity="0.45"/><circle cx="93" cy="304" r="1.2" opacity="0.75"/><circle cx="361" cy="383" r="1.5" opacity="0.6"/><circle cx="633" cy="511" r="0.8" opacity="0.3"/><circle cx="534" cy="224" r="1" opacity="0.6"/><circle cx="165" cy="487" r="1.5" opacity="0.75"/><circle cx="50" cy="502" r="0.8" opacity="0.6"/><circle cx="358" cy="365" r="1.2" opacity="0.75"/><circle cx="603" cy="418" r="1.5" opacity="0.3"/><circle cx="105" cy="493" r="1.2" opacity="0.75"/><circle cx="723" cy="350" r="0.8" opacity="0.3"/><circle cx="758" cy="369" r="1.2" opacity="0.75"/><circle cx="301" cy="376" r="1.5" opacity="0.6"/><circle cx="33" cy="491" r="1.5" opacity="0.6"/><circle cx="182" cy="322" r="0.8" opacity="0.75"/><circle cx="70" cy="121" r="1.2" opacity="0.45"/><circle cx="766" cy="136" r="1.5" opacity="0.75"/><circle cx="518" cy="51" r="1" opacity="0.75"/><circle cx="421" cy="291" r="1.2" opacity="0.45"/></g>
+<g fill="#0b1636">
+  <path d="M0 790 V752 h46 v-14 h38 v20 h30 v-30 h52 v24 h40 v-10 h44 v22 h26 v-26 h58 v36 h34 v-96 h48 v86 h40 v-40 h46 v54 h30 v-70 h54 v84 h38 v-52 h46 v60 h52 v60 Z"/>
+</g>
+<g fill="#f3c46a" class="windows">
+  
+  <rect x="436" y="626" width="6" height="8" opacity=".7"/><rect x="452" y="642" width="6" height="8"/><rect x="606" y="666" width="6" height="8" opacity=".55"/>
+  <rect x="532" y="690" width="6" height="8"/>
+</g>
+<path d="M0 790 H800 V1000 H0 Z" fill="#0a1431"/>
+<path d="M300 1000 L560 792 H604 L800 930 V1000 Z" fill="#101d42"/>
+<path d="M552 1000 L582 792" stroke="#24366b" stroke-width="4" stroke-dasharray="26 22"/>
+<path d="M0 860 C 80 850 150 846 220 848 V826 l28 -20 28 20 v24 C 360 852 440 860 500 872 L 330 1000 H0 Z" fill="#08112b"/>
+<g fill="#f3c46a"><rect x="236" y="830" width="7" height="9" opacity=".85"/><rect x="252" y="830" width="7" height="9" opacity=".45"/></g>
+
+<g class="lamp far" style="--hx:610px;--hy:724px">
+  <g class="light">
+    <polygon points="601,724 619,724 656,800 564,800" fill="url(#cone)"/>
+    <ellipse cx="610" cy="800" rx="53" ry="9" fill="url(#pool)"/>
+  </g>
+  <path d="M640 806 V728 q0 -16 -16 -16 H620" fill="none" stroke="#050a1c" stroke-width="4" stroke-linecap="round"/>
+  <path d="M597 720 h26 l-5 7 h-16 z" fill="#050a1c"/>
+  <ellipse class="bulb" cx="610" cy="727" rx="8" ry="2.6" fill="#ffe8b0"/>
+  <circle class="halo" cx="610" cy="728" r="28" fill="url(#halo)"/>
+</g>
+
+<g class="lamp mid" style="--hx:626px;--hy:624px">
+  <g class="light">
+    <polygon points="617,624 635,624 718,868 534,868" fill="url(#cone)"/>
+    <ellipse cx="626" cy="868" rx="106" ry="18" fill="url(#pool)"/>
+  </g>
+  <path d="M676 872 V628 q0 -16 -16 -16 H636" fill="none" stroke="#050a1c" stroke-width="5" stroke-linecap="round"/>
+  <path d="M613 620 h26 l-5 7 h-16 z" fill="#050a1c"/>
+  <ellipse class="bulb" cx="626" cy="627" rx="8" ry="2.6" fill="#ffe8b0"/>
+  <circle class="halo" cx="626" cy="628" r="35" fill="url(#halo)"/>
+</g>
+
+<g class="lamp near" style="--hx:650px;--hy:464px">
+  <g class="light">
+    <polygon points="641,464 659,464 818,990 482,990" fill="url(#cone)"/>
+    <ellipse cx="650" cy="990" rx="193" ry="34" fill="url(#pool)"/>
+  </g>
+  <path d="M742 1000 V468 q0 -16 -16 -16 H660" fill="none" stroke="#050a1c" stroke-width="7" stroke-linecap="round"/>
+  <path d="M637 460 h26 l-5 7 h-16 z" fill="#050a1c"/>
+  <ellipse class="bulb" cx="650" cy="467" rx="8" ry="2.6" fill="#ffe8b0"/>
+  <circle class="halo" cx="650" cy="468" r="49" fill="url(#halo)"/>
+</g>
+</svg>
+<a class="brand auth-brand" href="index.html"><span class="brand-mark"><span></span></span><span>Glow<span>Grid</span></span></a>
+<div class="story-main"><h1>Lapor gelapnya,<br><span class="nw">kami kawal sampai <em>terang</em></span></h1>
+<p>Warga melaporkan lampu jalan yang padam, admin menentukan prioritas dan menugaskan teknisi, lalu teknisi memperbaikinya lewat rute terdekat.</p>
+<ol class="story-route" aria-label="Alur GlowGrid"><li><i></i><b>Warga</b><span>melaporkan titik gelap</span></li><li><i></i><b>Admin</b><span>memprioritaskan &amp; menugaskan</span></li><li class="lit"><i></i><b>Teknisi</b><span>menyalakan kembali</span></li></ol>
+</div></section><section class="auth-panel"><div class="auth-card"><h2>Masuk ke GlowGrid</h2><div id="modeBanner" class="mode-banner" hidden></div><form id="loginForm"><label>Email<input id="email" type="email" autocomplete="email" required placeholder="nama@email.com"></label><label>Kata sandi<div class="password-wrap"><input id="password" type="password" autocomplete="current-password" required placeholder="Kata sandi"><button class="password-toggle" type="button" aria-label="Tampilkan kata sandi">Lihat</button></div></label><button id="submitBtn" class="button primary auth-submit" type="submit">Masuk</button></form><p class="auth-switch">Belum punya akun warga? <a href="register.html">Daftar</a></p><div class="demo-box"><strong>Akun demo</strong><button type="button" data-demo="warga" class="demo-warga"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Warga</button><button type="button" data-demo="admin" class="demo-admin"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h7"/><path d="m15 17 2 2 4-4"/></svg>Admin</button><button type="button" data-demo="teknisi" class="demo-teknisi"><svg class="ic" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.3 5.3L3.5 17.5a1.8 1.8 0 0 0 2.6 2.6l5.9-5.9a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5Z"/></svg>Teknisi</button><small>Pilih peran untuk mengisi email dan kata sandi demo</small></div></div></section></main><div id="toast" class="toast"></div><script type="module" src="js/auth-page.js"></script></body></html>

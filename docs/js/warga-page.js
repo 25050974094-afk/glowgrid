@@ -1,6 +1,6 @@
 import { requireRole, logout } from "./auth-service.js";
 import { createReport, listEvents, listReports, newReportId, photoUrl, uploadPhoto } from "./data-service.js";
-import { LOCATIONS, TIMELINE_STEPS, distance, escapeHTML, formatDate, googlePlaceUrl, navigate, onViewChange, openPhoto, setupViews, initLeafletMap, markerIcon, parseCoordinates, priorityClass, priorityLabel, setupPortal, statusClass, toast } from "./common.js";
+import { ICON, LOCATIONS, TIMELINE_STEPS, distance, escapeHTML, formatDate, googlePlaceUrl, navigate, onViewChange, openPhoto, setupViews, initLeafletMap, markerIcon, parseCoordinates, priorityClass, priorityLabel, setupPortal, statusClass, toast } from "./common.js";
 
 const user = await requireRole("warga"); if (!user) throw new Error("Akses dihentikan");
 setupPortal(user, "Warga"); document.getElementById("logoutBtn").onclick = logout; document.getElementById("phone").value = user.phone || "";
@@ -156,8 +156,8 @@ async function renderReports() {
   const reports = await listReports(user);
   const waiting = reports.filter(r => r.status === "Menunggu Verifikasi").length, active = reports.filter(r => ["Ditugaskan", "Menuju Lokasi"].includes(r.status)).length, done = reports.filter(r => r.status === "Selesai").length;
   document.querySelectorAll(".js-nav-badge").forEach(badge => { badge.textContent = waiting + active || ""; badge.title = `${waiting + active} laporan sedang diproses`; });
-  document.querySelectorAll(".js-summary").forEach(el => el.innerHTML = `<div><span>Total</span><b>${reports.length}</b></div><div><span>Menunggu</span><b>${waiting}</b></div><div><span>Diproses</span><b>${active}</b></div><div><span>Selesai</span><b>${done}</b></div>`);
-  if (!reports.length) { $("citizenReports").innerHTML = '<div class="empty-state"><span>⌁</span><h3>Belum ada laporan</h3><p>Laporan yang Anda kirim akan tampil di sini.</p></div>'; return; }
+  document.querySelectorAll(".js-summary").forEach(el => el.innerHTML = `<div><span>Total</span><b>${reports.length}</b></div><div><span>Menunggu</span><b>${waiting}</b></div><div><span>Diproses</span><b>${active}</b></div><div><span>Selesai</span><b>${done}</b></div>`); document.dispatchEvent(new CustomEvent("gg:warga", { detail: { reports } }));
+  if (!reports.length) { $("citizenReports").innerHTML = '<div class="empty-state"><span>' + ICON.inbox + '</span><h3>Belum ada laporan</h3><p>Laporan yang Anda kirim akan tampil di sini.</p></div>'; return; }
   const sorted = [...reports].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   const events = await listEvents(sorted.map(r => r.id)).catch(() => ({}));
   const cards = await Promise.all(sorted.map(async r => `<article class="citizen-report">

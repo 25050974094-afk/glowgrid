@@ -1,7 +1,7 @@
 import { requireRole, logout } from "./auth-service.js";
 import { declineTask, getMyTechStatus, getSettings, heartbeat, listReports, photoUrl, setMyStatus, updateReport, uploadPhoto } from "./data-service.js";
 import { buildPakalGraph, buildRouteList } from "./structures.js";
-import { LOCATIONS, escapeHTML, formatDate, googleDirectionsUrl, openPhoto, initLeafletMap, markerIcon, setupPortal, toast } from "./common.js";
+import { ICON, LOCATIONS, escapeHTML, formatDate, googleDirectionsUrl, openPhoto, initLeafletMap, markerIcon, setupPortal, toast } from "./common.js";
 
 // ---------- Graph wilayah (Dijkstra) + rute sebagai Linked List · lihat js/structures.js ----------
 const graph = buildPakalGraph();
@@ -69,14 +69,14 @@ function renderMap(tasks) {
   tasks.forEach(r => {
     points.push([r.lat, r.lng]);
     layers.push(L.marker([r.lat, r.lng], { icon: markerIcon(r.status) }).addTo(map)
-      .bindPopup(`<strong>${escapeHTML(r.id)}</strong><br>${escapeHTML(r.address)}<br><a class="nav-button popup-nav" target="_blank" rel="noopener" href="${googleDirectionsUrl(r.lat, r.lng)}">➤ Navigasi</a>`));
+      .bindPopup(`<strong>${escapeHTML(r.id)}</strong><br>${escapeHTML(r.address)}<br><a class="nav-button popup-nav" target="_blank" rel="noopener" href="${googleDirectionsUrl(r.lat, r.lng)}">Navigasi</a>`));
   });
   if (points.length > 1) { const line = L.polyline(points, { color: "#6495ED", weight: 4, dashArray: "8 8" }).addTo(map); layers.push(line); lastBounds = L.latLngBounds(points).pad(.25); map.fitBounds(lastBounds); }
   else { lastBounds = null; map.setView(LOCATIONS["Depot Pakal"], 14); }
 }
 
 function render(newIds = new Set()) {
-  const tasks = orderTasks(activeTasks());
+  const tasks = orderTasks(activeTasks()); document.dispatchEvent(new CustomEvent("gg:teknisi", { detail: { tasks } }));
   $("bnTaskBadge").textContent = tasks.length || "";
   $("taskCount").textContent = `${tasks.length} tugas`; $("routeBadge").textContent = `${tasks.length} titik`;
   $("taskList").innerHTML = tasks.length ? tasks.map((r, i) => `
@@ -86,10 +86,10 @@ function render(newIds = new Set()) {
         <span class="urgency-chip ${urgencyClass(r.urgency)}" title="Skor urgensi 0–100">${r.urgency}</span></div>
       <p>${escapeHTML(r.address)}<br>Status: <b>${escapeHTML(r.status)}</b>${r.assignedBy ? ` · ditugaskan ${r.assignedBy === "sistem" ? "otomatis" : "oleh admin"}` : ""}</p>
       ${r.urgencyNotes?.length ? `<div class="note-tags">${r.urgencyNotes.map(n => `<span>${escapeHTML(n)}</span>`).join("")}</div>` : ""}
-      ${r.aiSummary ? `<p class="ai-summary">✦ ${escapeHTML(r.aiSummary)}</p>` : ""}
+      ${r.aiSummary ? `<p class="ai-summary"><span class="ai-tag">AI</span>${escapeHTML(r.aiSummary)}</p>` : ""}
       <p class="task-desc">${escapeHTML(r.description || "")}</p>
       ${r.photoPath ? `<button type="button" class="thumb wide" data-photo-path="${escapeHTML(r.photoPath)}" data-caption="Foto dari warga · ${escapeHTML(r.id)}"><img alt="Foto dari warga" loading="lazy"><span>Foto dari warga</span></button>` : ""}
-      <a class="nav-button" target="_blank" rel="noopener" href="${googleDirectionsUrl(r.lat, r.lng)}"><span aria-hidden="true">➤</span> Navigasi Google Maps</a>
+      <a class="nav-button" target="_blank" rel="noopener" href="${googleDirectionsUrl(r.lat, r.lng)}">${ICON.nav}Navigasi Google Maps</a>
       <div class="task-actions">
         ${r.status === "Ditugaskan" ? `<button data-action="start" data-id="${r.id}">Mulai perjalanan</button>` : ""}
         <button class="complete" data-action="complete" data-id="${r.id}">Tandai selesai</button>
@@ -107,7 +107,7 @@ function render(newIds = new Set()) {
   let total = 0, from = "Depot Pakal"; const stops = [from];
   tasks.forEach(r => { const s = graph.shortestPath(from, r.village); total += Number.isFinite(s.distance) ? s.distance : 0; from = r.village; stops.push(r.village); });
   $("routeSummary").innerHTML = tasks.length
-    ? `<div class="route-steps">${stops.map((x, i) => `${i ? '<span class="route-arrow">›</span>' : ""}<span class="route-step">${escapeHTML(x)}</span>`).join("")}</div><small>Estimasi bobot graph ${total.toFixed(1)} km · urutan urgensi lalu jarak terpendek.</small><a class="nav-button route-nav" target="_blank" rel="noopener" href="${fullRouteUrl(tasks)}"><span aria-hidden="true">➤</span> Buka seluruh rute di Google Maps</a>`
+    ? `<div class="route-steps">${stops.map((x, i) => `${i ? '<span class="route-arrow">›</span>' : ""}<span class="route-step">${escapeHTML(x)}</span>`).join("")}</div><small>Estimasi bobot graph ${total.toFixed(1)} km · urutan urgensi lalu jarak terpendek.</small><a class="nav-button route-nav" target="_blank" rel="noopener" href="${fullRouteUrl(tasks)}">${ICON.nav}Buka seluruh rute di Google Maps</a>`
     : "<p>Rute akan muncul setelah ada tugas.</p>";
   renderMap(tasks);
   renderStatus();

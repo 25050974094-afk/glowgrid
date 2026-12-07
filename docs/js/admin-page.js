@@ -2,7 +2,7 @@ import { requireRole, logout } from "./auth-service.js";
 import { clearAiFlags, getSettings, listDispatchLog, photoUrl, reanalyzeReport, listReports, listTechnicianOverview, queuePriority, suggestTechnicians, unassignTask, updateReport, updateSettings, updateTechnician } from "./data-service.js";
 import { PriorityQueue, Stack, buildRegionTree } from "./structures.js";
 import { initLab } from "./lab.js";
-import { LOCATIONS, currentView, escapeHTML, formatDate, initLeafletMap, markerIcon, navigate, onViewChange, openPhoto, setupPortal, setupViews, statusClass, toast } from "./common.js";
+import { ICON, LOCATIONS, currentView, escapeHTML, formatDate, initLeafletMap, markerIcon, navigate, onViewChange, openPhoto, setupPortal, setupViews, statusClass, toast } from "./common.js";
 
 const user = await requireRole("admin"); if (!user) throw new Error("Akses dihentikan");
 setupPortal(user, "Administrator"); document.getElementById("logoutBtn").onclick = logout;
@@ -23,9 +23,9 @@ function ago(value) {
 }
 
 function aiBadge(r) {
-  if (r.aiFlags.length) return '<span class="ai-pill flag" title="Ditahan untuk tinjauan admin">⚑ tinjau</span>';
+  if (r.aiFlags.length) return '<span class="ai-pill flag" title="Ditahan untuk tinjauan admin">' + ICON.flag + 'tinjau</span>';
   if (r.aiStatus === "pending" || r.aiStatus === "processing") return '<span class="ai-pill wait" title="AI sedang menilai">AI…</span>';
-  if (r.aiStatus === "done") return '<span class="ai-pill done" title="Urgensi dari AI">✦</span>';
+  if (r.aiStatus === "done") return '<span class="ai-pill done" title="Urgensi dari AI">AI</span>';
   return "";
 }
 // Priority Queue: urgensi + aging (laporan lama naik prioritas agar tidak tertinggal)
@@ -85,7 +85,7 @@ function renderControl() {
     : settings.autoDispatch ? "Sistem menugaskan laporan ke teknisi berstatus Ready berdasarkan urgensi, jarak, dan beban. Anda tetap bisa menugaskan atau memindahkan secara manual."
     : "Admin menugaskan laporan secara manual. Sistem tetap menampilkan saran teknisi terbaik.";
   const ready = techs.filter(t => techKey(t) === "ready").length, onCall = techs.filter(t => t.isOnCall).length;
-  $("shiftInfo").innerHTML = `<span>${settings.isNight ? "☾ Jam malam" : "☀ Jam kerja"} · ${settings.shiftStart}–${settings.shiftEnd} WIB</span><span>${ready} teknisi siap menerima tugas</span><span>${onCall} teknisi piket malam</span>`
+  $("shiftInfo").innerHTML = `<span>${settings.isNight ? ICON.moon + "Jam malam" : ICON.sun + "Jam kerja"} · ${settings.shiftStart}–${settings.shiftEnd} WIB</span><span>${ready} teknisi siap menerima tugas</span><span>${onCall} teknisi piket malam</span>`
     + (settings.isNight && settings.autoDispatch ? `<span class="warn">Malam: hanya urgensi ≥ ${settings.nightMinUrgency} ke teknisi piket</span>` : "");
   renderAiControl();
   $("shiftStart").value = settings.shiftStart; $("shiftEnd").value = settings.shiftEnd;
@@ -150,7 +150,7 @@ function renderQueue() {
 
 async function renderDetail() {
   const el = $("adminDetail"), r = reports.find(x => x.id === selectedId);
-  if (!r) { el.className = "empty-state"; el.innerHTML = '<span>⌁</span><h3>Pilih laporan</h3><p>Klik laporan pada antrean atau tabel untuk memeriksa detail.</p>'; return; }
+  if (!r) { el.className = "empty-state"; el.innerHTML = '<span>' + ICON.inbox + '</span><h3>Pilih laporan</h3><p>Klik laporan pada antrean atau tabel untuk memeriksa detail.</p>'; return; }
   const isWaiting = r.status === "Menunggu Verifikasi";
   el.className = "detail-wrap";
   el.innerHTML = `<div class="detail-head"><div><span class="section-kicker">${escapeHTML(r.id)} · ${escapeHTML(r.status)}</span><h3>${escapeHTML(r.category)}</h3></div>
@@ -206,12 +206,12 @@ function aiBlock(r) {
       <div class="${r.aiUrgency == null ? "used" : ""}"><span>Algoritma</span><b>${r.kwUrgency ?? "—"}</b></div>
       <div><span>Pilihan warga</span><b>${SEV[r.severity] || "-"}</b></div></div>`;
   let body = "";
-  if (r.aiStatus === "pending" || r.aiStatus === "processing") body = '<p class="ai-wait">✦ AI sedang menilai laporan ini (maks. ±1 menit)...</p>';
+  if (r.aiStatus === "pending" || r.aiStatus === "processing") body = '<p class="ai-wait"><span class="ai-tag">AI</span>sedang menilai laporan ini, maksimal sekitar 1 menit</p>';
   else if (r.aiStatus === "failed") body = `<p class="ai-fail">AI gagal menilai: ${escapeHTML(r.aiError || "tidak diketahui")}. Dipakai skor algoritma.</p>`;
   else if (r.aiStatus === "skipped") body = '<p class="muted small">Laporan ini tidak dinilai AI (AI dimatikan atau laporan lama).</p>';
-  else body = `${r.aiSummary ? `<p class="ai-summary">✦ ${escapeHTML(r.aiSummary)}</p>` : ""}${r.aiReason ? `<p class="ai-reason">${escapeHTML(r.aiReason)}</p>` : ""}
+  else body = `${r.aiSummary ? `<p class="ai-summary"><span class="ai-tag">AI</span>${escapeHTML(r.aiSummary)}</p>` : ""}${r.aiReason ? `<p class="ai-reason">${escapeHTML(r.aiReason)}</p>` : ""}
       ${r.aiCategory ? `<p class="ai-reason">Saran kategori AI: <b>${escapeHTML(r.aiCategory)}</b></p>` : ""}`;
-  const flags = r.aiFlags.length ? `<div class="flag-box"><b>⚑ Ditahan untuk tinjauan:</b> ${r.aiFlags.map(escapeHTML).join(", ")}
+  const flags = r.aiFlags.length ? `<div class="flag-box"><b>${ICON.flag}Ditahan untuk tinjauan:</b> ${r.aiFlags.map(escapeHTML).join(", ")}
       ${r.aiDuplicateOf ? `<br><small>Bandingkan dengan laporan <button class="text-button" data-jump="${escapeHTML(r.aiDuplicateOf)}">${escapeHTML(r.aiDuplicateOf)}</button></small>` : ""}
       <div class="flag-actions"><button id="clearFlagsBtn" class="mini-button">Abaikan tanda &amp; proses normal</button><small>atau tolak laporan di bawah</small></div></div>` : "";
   return `<div class="ai-block">${scores}${body}
@@ -244,7 +244,7 @@ function renderMap() {
   shown.forEach(r => {
     pts.push([r.lat, r.lng]);
     mapLayers.push(L.marker([r.lat, r.lng], { icon: markerIcon(r.status) }).addTo(map).bindPopup(
-      `<strong>${escapeHTML(r.id)}</strong> · ${escapeHTML(r.status)}<br>${escapeHTML(r.category)} — ${escapeHTML(r.village)}<br>Urgensi <b>${r.urgency}</b>${r.technicianName ? ` · ${escapeHTML(r.technicianName)}` : ""}${r.aiFlags.length ? "<br>⚑ perlu tinjauan" : ""}
+      `<strong>${escapeHTML(r.id)}</strong> · ${escapeHTML(r.status)}<br>${escapeHTML(r.category)} — ${escapeHTML(r.village)}<br>Urgensi <b>${r.urgency}</b>${r.technicianName ? ` · ${escapeHTML(r.technicianName)}` : ""}${r.aiFlags.length ? "<br>Perlu tinjauan" : ""}
        ${["Selesai", "Ditolak"].includes(r.status) ? "" : `<br><button type="button" class="mini-button" data-mapopen="${escapeHTML(r.id)}">Buka detail</button>`}`));
   });
   // Rute tiap teknisi: Depot → tugas aktif (urgensi tertinggi dulu)
@@ -278,19 +278,19 @@ document.addEventListener("click", e => {
 // ---------- Dasbor: yang perlu ditindaklanjuti ----------
 function renderAttention() {
   const items = [], queue = waiting();
-  queue.filter(r => r.aiFlags.length).forEach(r => items.push({ icon: "⚑", cls: "flag", id: r.id,
+  queue.filter(r => r.aiFlags.length).forEach(r => items.push({ icon: ICON.flag, cls: "flag", id: r.id,
     title: `${r.id} ditahan untuk tinjauan`, sub: r.aiFlags.join(", ") }));
   const readyTechs = techs.filter(t => techKey(t) === "ready");
   const stuck = queue.filter(r => !r.aiFlags.length && !["pending", "processing"].includes(r.aiStatus) && Date.now() - new Date(r.createdAt) > 30 * 60000);
-  if (stuck.length) items.push({ icon: "…", cls: "wait", id: stuck[0].id,
+  if (stuck.length) items.push({ icon: ICON.clock, cls: "wait", id: stuck[0].id,
     title: `${stuck.length} laporan menunggu lebih dari 30 menit`,
     sub: settings?.autoDispatch ? (readyTechs.length ? "Teknisi Ready mungkin sudah penuh kapasitasnya." : "Tidak ada teknisi berstatus Ready.") : "Mode manual aktif — tugaskan dari halaman Antrean." });
   const stale = techs.filter(t => t.status === "ready" && t.lastSeenAt && (Date.now() - new Date(t.lastSeenAt)) / 3.6e6 > (settings?.inactiveHours || 8));
-  stale.forEach(t => items.push({ icon: "◷", cls: "tech", view: "teknisi", title: `${t.name} berstatus Ready tetapi tidak aktif`, sub: `Terakhir membuka aplikasi ${ago(t.lastSeenAt)} — tidak akan diberi tugas otomatis.` }));
-  if (settings?.isNight && settings?.autoDispatch && !techs.some(t => t.isOnCall)) items.push({ icon: "☾", cls: "tech", view: "teknisi", title: "Jam malam tanpa teknisi piket", sub: "Laporan mendesak tidak akan ditugaskan otomatis sampai pagi." });
+  stale.forEach(t => items.push({ icon: ICON.user, cls: "tech", view: "teknisi", title: `${t.name} berstatus Ready tetapi tidak aktif`, sub: `Terakhir membuka aplikasi ${ago(t.lastSeenAt)} — tidak akan diberi tugas otomatis.` }));
+  if (settings?.isNight && settings?.autoDispatch && !techs.some(t => t.isOnCall)) items.push({ icon: ICON.moon, cls: "tech", view: "teknisi", title: "Jam malam tanpa teknisi piket", sub: "Laporan mendesak tidak akan ditugaskan otomatis sampai pagi." });
   $("attentionList").innerHTML = items.length ? items.map((x, i) => `<li><button type="button" data-att="${i}"><span class="att-icon ${x.cls}">${x.icon}</span><span class="att-text"><b>${escapeHTML(x.title)}</b><small>${escapeHTML(x.sub)}</small></span></button></li>`).join("") : "";
   const empty = document.querySelector(".attention-empty"); if (empty) empty.remove();
-  if (!items.length) $("attentionList").insertAdjacentHTML("afterend", '<p class="attention-empty">✓ Tidak ada yang perlu ditindaklanjuti saat ini.</p>');
+  if (!items.length) $("attentionList").insertAdjacentHTML("afterend", '<p class="attention-empty">Tidak ada yang perlu ditindaklanjuti saat ini</p>');
   document.querySelectorAll("[data-att]").forEach(b => b.onclick = () => {
     const x = items[Number(b.dataset.att)];
     if (x.id) { selectedId = x.id; renderQueue(); renderDetail(); navigate("antrean"); } else navigate(x.view);
@@ -349,7 +349,7 @@ function renderTable() {
       <td>${r.status !== "Selesai" && r.status !== "Ditolak" ? `<button class="mini-button" data-open="${r.id}">Detail</button>` : ""}</td></tr>`).join("") : '<tr><td colspan="7">Tidak ada data yang sesuai.</td></tr>';
   document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { selectedId = b.dataset.open; renderQueue(); renderDetail(); navigate("antrean"); });
 }
-const LOG_ICON = { assign: "→", no_teknisi: "…", decline: "↩", unassign: "↩", mode: "⚙", ai: "✦", review: "⚑" };
+const LOG_ICON = { assign: "→", no_teknisi: "…", decline: "↩", unassign: "↩", mode: "≡", ai: "AI", review: "!" };
 function renderLog() {
   $("logList").innerHTML = logs.length ? logs.map(l => `<li class="log-item ${l.action}"><span class="log-icon">${LOG_ICON[l.action] || "•"}</span>
       <div><b>${l.reportId ? escapeHTML(l.reportId) + " · " : ""}${{ assign: "Ditugaskan", no_teknisi: "Menunggu teknisi", decline: "Ditolak teknisi", unassign: "Dikembalikan", mode: "Mode diubah", ai: "Dinilai AI", review: "Tinjauan" }[l.action] || l.action}</b>
@@ -364,7 +364,7 @@ async function load() {
   } catch (err) { toast(err.message || "Gagal memuat data."); }
   if (selectedId && !reports.some(r => r.id === selectedId && r.status !== "Selesai" && r.status !== "Ditolak")) selectedId = null;
   if (regionFilter) regionFilter = regionFilterFor(buildRegionTree(reports), regionFilter.name);
-  renderControl(); renderSummary(); renderQueue(); renderTechs(); renderRegionTree(); renderTable(); renderLog(); renderDetail(); renderMap(); renderAttention(); renderUndo();
+  renderControl(); renderSummary(); renderQueue(); renderTechs(); renderRegionTree(); renderTable(); renderLog(); renderDetail(); renderMap(); renderAttention(); renderUndo(); document.dispatchEvent(new CustomEvent("gg:admin", { detail: { reports, techs, queue: waiting() } }));
   lab?.refresh();
 }
 $("regionChipClear").onclick = () => { regionFilter = null; renderRegionTree(); renderTable(); };
