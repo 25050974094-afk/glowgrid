@@ -6,12 +6,12 @@ Proyek akhir mata kuliah Struktur Data · S1 Pendidikan Teknologi Informasi, Uni
 
 | Anggota | |
 |---|---|
-| Bhamana Artantyo | |
-| Muhammad Faishal Hidayat | |
+| Bhamana Artantyo | 25050974082 |
+| Muhammad Faishal Hidayat | 25050974075 |
 | M. Irsya Hadirrosyid | 25050974094 |
 
 🌐 **Web:** https://25050974094-afk.github.io/glowgrid/
-🎬 **Video demo:** _[tambahkan link YouTube]_
+🎬 **Video demo:** https://youtu.be/WPK7jyrCNOI?si=Uxs5EeSVX2AihT5C
 
 ---
 
